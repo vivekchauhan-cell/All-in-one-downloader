@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QuickSave – Download Videos, Reels & More</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #13131c;
+    --card2: #1a1a28;
+    --border: #2a2a3e;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --text: #f0f0ff;
+    --muted: #7a7a9a;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background mesh ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(108,99,255,.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 10% 80%, rgba(67,233,123,.10) 0%, transparent 65%),
+      radial-gradient(ellipse 40% 30% at 50% 50%, rgba(255,101,132,.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 5%;
+    background: rgba(10,10,15,.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.5rem;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: .93rem; font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 90px 5% 60px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(108,99,255,.12);
+    border: 1px solid rgba(108,99,255,.3);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: .8rem; color: #9d97ff;
+    margin-bottom: 28px;
+    letter-spacing: .04em; text-transform: uppercase;
+  }
+  .badge span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.5; transform:scale(1.5); } }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+    font-weight: 800; line-height: 1.1;
+    margin-bottom: 20px;
+  }
+  h1 em { font-style: normal; background: linear-gradient(90deg,#6c63ff,#ff6584); -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+
+  .hero-sub {
+    color: var(--muted); font-size: 1.1rem;
+    max-width: 540px; margin: 0 auto 48px;
+    line-height: 1.7;
+  }
+
+  /* ── SEARCH BOX ── */
+  .search-wrap {
+    max-width: 680px; margin: 0 auto;
+    position: relative;
+  }
+  .platform-tabs {
+    display: flex; gap: 8px; margin-bottom: 16px;
+    justify-content: center; flex-wrap: wrap;
+  }
+  .ptab {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--muted); padding: 7px 18px; border-radius: 100px;
+    font-size: .82rem; cursor: pointer; transition: all .2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ptab:hover, .ptab.active {
+    background: rgba(108,99,255,.15);
+    border-color: var(--accent); color: var(--text);
+  }
+  .ptab img { width: 16px; height: 16px; border-radius: 3px; }
+
+  .input-box {
+    display: flex; gap: 0;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color .2s;
+    box-shadow: 0 8px 40px rgba(0,0,0,.4);
+  }
+  .input-box:focus-within { border-color: var(--accent); }
+  .input-box input {
+    flex: 1; padding: 18px 22px;
+    background: transparent; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 1rem;
+  }
+  .input-box input::placeholder { color: var(--muted); }
+  .btn-download {
+    padding: 0 30px;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    border: none; color: #fff;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: .95rem;
+    cursor: pointer; transition: opacity .2s, transform .1s;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap;
+    letter-spacing: .02em;
+  }
+  .btn-download:hover { opacity: .9; }
+  .btn-download:active { transform: scale(.98); }
+
+  /* ── RESULT CARD ── */
+  #result {
+    max-width: 680px; margin: 28px auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: none;
+    animation: slideUp .35s ease;
+  }
+  @keyframes slideUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  .result-inner { padding: 24px; }
+  .result-meta { display: flex; gap: 16px; margin-bottom: 20px; }
+  .result-thumb {
+    width: 120px; height: 80px; border-radius: 10px;
+    object-fit: cover; background: var(--card2); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 2rem;
+  }
+  .result-info h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:6px; }
+  .result-info p { color: var(--muted); font-size: .85rem; line-height:1.5; }
+
+  .dl-options { display: flex; flex-wrap: wrap; gap: 10px; }
+  .dl-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--card2); color: var(--text);
+    font-family: 'DM Sans',sans-serif; font-size: .88rem; font-weight: 500;
+    cursor: pointer; text-decoration: none;
+    transition: all .2s;
+  }
+  .dl-btn:hover { border-color: var(--accent3); color: var(--accent3); background: rgba(67,233,123,.07); }
+  .dl-btn.primary { background: linear-gradient(135deg,var(--accent3),#00c9a7); color:#000; border:none; font-weight:700; }
+  .dl-btn.primary:hover { opacity:.88; color:#000; }
+  .quality-badge {
+    background: rgba(108,99,255,.2); color: #9d97ff;
+    border-radius: 6px; padding: 2px 8px; font-size: .75rem; font-weight:600;
+  }
+
+  /* ── ERROR ── */
+  #error-msg {
+    max-width: 680px; margin: 20px auto 0;
+    background: rgba(255,101,132,.08);
+    border: 1px solid rgba(255,101,132,.3);
+    border-radius: 12px; padding: 14px 20px;
+    color: #ff8fa3; font-size: .9rem;
+    display: none;
+  }
+
+  /* ── LOADING ── */
+  #loading {
+    max-width: 680px; margin: 24px auto 0;
+    display: none; text-align: center;
+  }
+  .spinner {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    animation: spin .8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #loading p { color: var(--muted); font-size: .9rem; }
+
+  /* ── PLATFORMS GRID ── */
+  .section {
+    position: relative; z-index: 1;
+    padding: 70px 5%;
+    max-width: 1100px; margin: 0 auto;
+  }
+  .section-label {
+    text-align: center; color: var(--muted);
+    font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .section h2 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    text-align: center; margin-bottom: 50px;
+  }
+
+  .platforms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+  }
+  .platform-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .25s;
+    text-decoration: none; color: var(--text);
+  }
+  .platform-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(108,99,255,.15);
+  }
+  .platform-card .icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .platform-card h3 { font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; margin-bottom:4px; }
+  .platform-card p { color:var(--muted); font-size:.78rem; }
+
+  /* ── FEATURES ── */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .feature-card .feat-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(108,99,255,.15), rgba(108,99,255,.05));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; margin-bottom: 18px;
+    border: 1px solid rgba(108,99,255,.2);
+  }
+  .feature-card h3 { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:8px; }
+  .feature-card p { color:var(--muted); font-size:.88rem; line-height:1.6; }
+
+  /* ── HOW IT WORKS ── */
+  .steps { display: flex; gap: 0; position: relative; justify-content: center; flex-wrap: wrap; gap: 20px; }
+  .step {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+    flex: 1; min-width: 200px; max-width: 280px;
+    text-align: center; position: relative;
+  }
+  .step-num {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne',sans-serif; font-weight: 800; font-size: 1.1rem;
+    margin: 0 auto 18px;
+  }
+  .step h3 { font-family:'Syne',sans-serif; font-weight:700; margin-bottom:8px; }
+  .step p { color:var(--muted); font-size:.88rem; line-height:1.6; }
+
+  /* ── FAQ ── */
+  .faq-list { max-width: 720px; margin: 0 auto; }
+  .faq-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px; overflow: hidden;
+  }
+  .faq-q {
+    padding: 18px 22px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: .95rem;
+    transition: background .2s;
+  }
+  .faq-q:hover { background: var(--card2); }
+  .faq-q span { color: var(--accent); font-size: 1.3rem; transition: transform .2s; }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height .3s ease, padding .3s;
+    padding: 0 22px;
+    color: var(--muted); font-size: .9rem; line-height: 1.7;
+  }
+  .faq-item.open .faq-q span { transform: rotate(45deg); }
+  .faq-item.open .faq-a { max-height: 200px; padding: 0 22px 18px; }
+
+  /* ── FOOTER ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 40px 5%;
+    text-align: center;
+    color: var(--muted); font-size: .85rem;
+  }
+  footer a { color: var(--muted); text-decoration: none; margin: 0 12px; }
+  footer a:hover { color: var(--text); }
+  .footer-logo {
+    font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem;
+    background: linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    display:block; margin-bottom:16px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:600px) {
+    .nav-links { display:none; }
+    .btn-download span { display:none; }
+    .btn-download { padding: 0 18px; }
+    h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">QuickSave</div>
+  <div class="nav-links">
+    <a href="#platforms">Platforms</a>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge"><span></span> Free · No watermark · No signup</div>
+  <h1>Download Videos &amp; Reels<br>from <em>Any Platform</em></h1>
+  <p class="hero-sub">Paste any link from Instagram, TikTok, Facebook, YouTube, Twitter, Pinterest and more — get your media in seconds.</p>
+
+  <!-- Platform tabs -->
+  <div class="search-wrap">
+    <div class="platform-tabs" id="platformTabs">
+      <button class="ptab active" data-platform="Instagram" onclick="setTab(this)">📷 Instagram</button>
+      <button class="ptab" data-platform="TikTok" onclick="setTab(this)">🎵 TikTok</button>
+      <button class="ptab" data-platform="Facebook" onclick="setTab(this)">🔵 Facebook</button>
+      <button class="ptab" data-platform="YouTube" onclick="setTab(this)">▶️ YouTube</button>
+      <button class="ptab" data-platform="Twitter" onclick="setTab(this)">🐦 Twitter/X</button>
+      <button class="ptab" data-platform="Pinterest" onclick="setTab(this)">📌 Pinterest</button>
+    </div>
+
+    <div class="input-box">
+      <input type="url" id="urlInput" placeholder="Paste video or reel link here..." />
+      <button class="btn-download" onclick="handleDownload()">
+        ⬇ <span>Download</span>
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing your link…</p>
+    </div>
+
+    <!-- Error -->
+    <div id="error-msg"></div>
+
+    <!-- Result -->
+    <div id="result">
+      <div class="result-inner">
+        <div class="result-meta">
+          <div class="result-thumb" id="resultThumb">🎬</div>
+          <div class="result-info">
+            <h3 id="resultTitle">Video found!</h3>
+            <p id="resultDesc">Ready to download</p>
+          </div>
+        </div>
+        <div class="dl-options" id="dlOptions"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PLATFORMS -->
+<section class="section" id="platforms">
+  <div class="section-label">Supported</div>
+  <h2>Download from 10+ Platforms</h2>
+  <div class="platforms-grid">
+    <a class="platform-card" href="#" onclick="quickFill('instagram')">
+      <div class="icon">📷</div>
+      <h3>Instagram</h3>
+      <p>Reels, Stories, IGTV, Posts</p>
+    </a>
+    <a class="platform-card" href="#" onclick="quickFill('tiktok')">
+      <div class="icon">🎵</div>
+      <h3>TikTok</h3>
+      <p>Videos without watermark</p>
+    </a>
+    <a class="platform-card" href="#" onclick="quickFill('facebook')">
+      <div class="icon">🔵</div>
+      <h3>Facebook</h3>
+      <p>Videos, Reels, Stories</p>
+    </a>
+    <a class="platform-card" href="#" onclick="quickFill('youtube')">
+      <div class="icon">▶️</div>
+      <h3>YouTube</h3>
+      <p>MP4 up to 4K, MP3 audio</p>
+    </a>
+    <a class="platform-card" href="#" onclick="quickFill('twitter')">
+      <div class="icon">🐦</div>
+      <h3>Twitter / X</h3>
+      <p>Tweets with video/GIF</p>
+    </a>
+    <a class="platform-card" href="#" onclick="quickFill('pinterest')">
+      <div class="icon">📌</div>
+      <h3>Pinterest</h3>
+      <p>Videos and GIFs</p>
+    </a>
+    <a class="platform-card" href="#">
+      <div class="icon">🎬</div>
+      <h3>Vimeo</h3>
+      <p>HD video downloads</p>
+    </a>
+    <a class="platform-card" href="#">
+      <div class="icon">🎞</div>
+      <h3>Dailymotion</h3>
+      <p>Public video content</p>
+    </a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how" style="padding-top:0">
+  <div class="section-label">Simple</div>
+  <h2>How It Works</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <h3>Copy the Link</h3>
+      <p>Open any platform and copy the URL of the video or reel you want to save.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <h3>Paste &amp; Click</h3>
+      <p>Paste the link in the box above and hit the Download button.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <h3>Choose Quality</h3>
+      <p>Pick your preferred format and quality — HD, SD, MP3 — and save to device.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" style="padding-top:0">
+  <div class="section-label">Why QuickSave</div>
+  <h2>Built for Speed &amp; Quality</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feat-icon">⚡</div>
+      <h3>Lightning Fast</h3>
+      <p>Our servers process your link in milliseconds, so you never wait long for your download.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🚫</div>
+      <h3>No Watermark</h3>
+      <p>Download TikTok and other platform videos completely clean, with no branding overlays.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🔒</div>
+      <h3>100% Private</h3>
+      <p>We never store your links or files. Everything is processed and discarded instantly.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">📱</div>
+      <h3>Works Everywhere</h3>
+      <p>Mobile, tablet, or desktop — any browser, any OS. No app install needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">🎞</div>
+      <h3>Multiple Formats</h3>
+      <p>Download as MP4, MOV, or extract audio as MP3. Choose the quality that fits you.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feat-icon">💸</div>
+      <h3>Always Free</h3>
+      <p>No subscriptions, no hidden fees, no sign-up required. Completely free forever.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq" style="padding-top:0">
+  <div class="section-label">Questions</div>
+  <h2>Frequently Asked</h2>
+  <div class="faq-list">
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is QuickSave free to use? <span>+</span></div>
+      <div class="faq-a">Yes, QuickSave is completely free. There are no subscriptions, no limits, and no sign-up required.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Does it work on mobile? <span>+</span></div>
+      <div class="faq-a">Absolutely. QuickSave is fully responsive and works on Android, iPhone, iPad, and all modern browsers.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Can I download TikTok videos without watermark? <span>+</span></div>
+      <div class="faq-a">Yes. QuickSave fetches the original source file which is clean and watermark-free for TikTok and most other platforms.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is it safe? Do you store my data? <span>+</span></div>
+      <div class="faq-a">Your privacy is our priority. We do not store URLs, download files on our servers, or collect any personal data.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">What video quality can I download? <span>+</span></div>
+      <div class="faq-a">We offer all available quality options from the source: up to 4K for YouTube, HD for Instagram/TikTok, and audio-only MP3 extraction.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">Is downloading copyrighted videos legal? <span>+</span></div>
+      <div class="faq-a">You should only download content you have rights to or content under a free license. QuickSave complies with DMCA (17 U.S.C. § 512) and will act on valid takedown notices.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">QuickSave</span>
+  <div style="margin-bottom:16px">
+    <a href="#">Home</a>
+    <a href="#">Privacy Policy</a>
+    <a href="#">DMCA</a>
+    <a href="#">Contact</a>
+  </div>
+  <p>© 2025 QuickSave. All rights reserved. Not affiliated with any social platform.</p>
+</footer>
+
+<script>
+  // ── Config: point to your backend ──────────────────────────────────────────
+  // When running locally:  http://localhost:3000
+  // When deployed on Render/Railway: https://your-app.onrender.com
+  const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:3000'
+    : '';   // same origin when deployed
+
+  let activePlatform = 'Instagram';
+
+  function setTab(btn) {
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activePlatform = btn.dataset.platform;
+    document.getElementById('urlInput').placeholder = 'Paste ' + activePlatform + ' link here…';
+    hideAll();
+  }
+
+  function quickFill(platform) {
+    event.preventDefault();
+    const examples = {
+      instagram: 'https://www.instagram.com/reel/example123/',
+      tiktok: 'https://www.tiktok.com/@user/video/123456',
+      facebook: 'https://www.facebook.com/reel/123456',
+      youtube: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+      twitter: 'https://twitter.com/user/status/123456',
+      pinterest: 'https://www.pinterest.com/pin/123456',
+    };
+    document.getElementById('urlInput').value = examples[platform] || '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideAll() {
+    document.getElementById('result').style.display = 'none';
+    document.getElementById('error-msg').style.display = 'none';
+    document.getElementById('loading').style.display = 'none';
+  }
+
+  function showError(msg) {
+    hideAll();
+    const el = document.getElementById('error-msg');
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+  }
+
+  function detectPlatform(url) {
+    if (url.includes('instagram.com')) return 'Instagram';
+    if (url.includes('tiktok.com')) return 'TikTok';
+    if (url.includes('facebook.com') || url.includes('fb.watch')) return 'Facebook';
+    if (url.includes('youtube.com') || url.includes('youtu.be')) return 'YouTube';
+    if (url.includes('twitter.com') || url.includes('x.com')) return 'Twitter/X';
+    if (url.includes('pinterest.com')) return 'Pinterest';
+    if (url.includes('vimeo.com')) return 'Vimeo';
+    if (url.includes('dailymotion.com')) return 'Dailymotion';
+    return null;
+  }
+
+  function getPlatformEmoji(platform) {
+    var map = { Instagram:'📷', TikTok:'🎵', Facebook:'🔵', YouTube:'▶️', 'Twitter/X':'🐦', Pinterest:'📌', Vimeo:'🎬', Dailymotion:'🎞' };
+    return map[platform] || '🎬';
+  }
+
+  async function handleDownload() {
+    var url = document.getElementById('urlInput').value.trim();
+    if (!url) { showError('Please paste a valid video URL first.'); return; }
+    try { new URL(url); } catch(e) { showError("That doesn't look like a valid URL."); return; }
+    var platform = detectPlatform(url);
+    if (!platform) { showError('Platform not supported yet. Try Instagram, TikTok, Facebook or YouTube.'); return; }
+
+    hideAll();
+    var loadEl = document.getElementById('loading');
+    loadEl.style.display = 'block';
+    loadEl.querySelector('p').textContent = 'Fetching video info…';
+
+    try {
+      var resp = await fetch(API_BASE + '/api/info?url=' + encodeURIComponent(url));
+      var data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Server error');
+      showResult(data, platform, url);
+    } catch(err) {
+      showError(err.message || 'Could not reach the server. Is it running?');
+    }
+  }
+
+  function showResult(data, platform, originalUrl) {
+    hideAll();
+
+    // Thumbnail
+    var thumb = document.getElementById('resultThumb');
+    if (data.thumbnail) {
+      thumb.innerHTML = '<img src="' + data.thumbnail + '" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.parentNode.textContent=\'' + getPlatformEmoji(platform) + '\'">';
+    } else {
+      thumb.textContent = getPlatformEmoji(platform);
+    }
+
+    document.getElementById('resultTitle').textContent = data.title || 'Video Ready';
+    document.getElementById('resultDesc').textContent =
+      platform + ' · @' + (data.author || 'user') + ' · ' + (data.duration || '0:00');
+
+    var dlOpts = document.getElementById('dlOptions');
+    dlOpts.innerHTML = '';
+
+    (data.qualities || []).forEach(function(q, i) {
+      var btn = document.createElement('a');
+      btn.className = 'dl-btn' + (i === 0 ? ' primary' : '');
+
+      // Build real download URL pointing to our backend
+      var dlUrl = API_BASE + '/api/download'
+        + '?url=' + encodeURIComponent(originalUrl)
+        + '&formatId=' + encodeURIComponent(q.formatId || 'best')
+        + '&filename=' + encodeURIComponent((data.title || 'video').slice(0, 50));
+
+      btn.href = dlUrl;
+      btn.download = (data.title || 'video').slice(0, 50) + '.' + (q.format === 'MP3' ? 'mp3' : 'mp4');
+      btn.innerHTML = '⬇ ' + q.label
+        + ' <span class="quality-badge">' + q.format + '</span>'
+        + (q.size && q.size !== '~' ? ' <span style="color:var(--muted);font-size:.78rem">' + q.size + '</span>' : '');
+      dlOpts.appendChild(btn);
+    });
+
+    document.getElementById('result').style.display = 'block';
+  }
+
+  function toggleFaq(item) {
+    var wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); });
+    if (!wasOpen) item.classList.add('open');
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('urlInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleDownload();
+    });
+  });
+</script>
+</body>
+</html>
